@@ -1403,8 +1403,18 @@ function LoginModal({ onSuccess }) {
         h(
           "div",
           null,
-          h("h2", { className: "text-base font-bold text-white" }, CRAFTON_CONFIG.appName),
-          h("p", { className: "text-[11px] font-semibold text-orange-400" }, `${CRAFTON_CONFIG.companyName} • ${CRAFTON_CONFIG.plantState} Foundry`)
+          h("h2", { className: "text-sm font-bold leading-snug text-white sm:text-base" }, "Crafton Purchase & Material Control System"),
+          h(
+            "a",
+            {
+              href: "https://www.craftoncast.com",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "mt-0.5 block text-[11px] font-bold text-orange-400 hover:underline",
+            },
+            "www.craftoncast.com"
+          ),
+          h("p", { className: "text-[11px] font-semibold text-neutral-300" }, "Lost Foam Casting Foundry")
         )
       ),
       h(
@@ -1463,7 +1473,7 @@ function LoginModal({ onSuccess }) {
         h(
           "div",
           { className: "border-t border-neutral-100 pt-3 text-center text-[11px] text-neutral-500" },
-          `Credited & Built by `,
+          "Built by ",
           h("strong", { className: "text-black" }, CRAFTON_CONFIG.footerCredit)
         )
       )
