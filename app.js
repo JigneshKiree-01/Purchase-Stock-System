@@ -1388,43 +1388,48 @@ function LoginModal({ onSuccess }) {
 
   return h(
     "div",
-    { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md" },
+    { className: "fixed inset-0 z-50 flex items-center justify-center bg-white p-4" },
     h(
       "div",
-      { className: "w-full max-w-md overflow-hidden rounded-2xl border-2 border-orange-600 bg-white shadow-2xl" },
+      { className: "w-full max-w-md overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-2xl" },
+      // Top White Logo & Title Header
       h(
         "div",
-        { className: "flex items-center gap-3.5 border-b border-neutral-800 bg-black px-6 py-5 text-white" },
+        { className: "flex flex-col items-center border-b border-neutral-100 bg-white px-6 pb-5 pt-7 text-center" },
+        h("img", {
+          src: CRAFTON_CONFIG.logoUrl,
+          alt: "Crafton Logo",
+          className: "h-14 w-auto object-contain",
+        }),
         h(
-          "div",
-          { className: "flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1.5" },
-          h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton Logo", className: "max-h-9 w-auto object-contain" })
+          "h2",
+          { className: "mt-4 text-base font-bold leading-snug text-black sm:text-lg" },
+          "Crafton Purchase & Material Control System"
         ),
         h(
           "div",
-          null,
-          h("h2", { className: "text-sm font-bold leading-snug text-white sm:text-base" }, "Crafton Purchase & Material Control System"),
-          h(
-            "a",
-            {
-              href: "https://www.craftoncast.com",
-              target: "_blank",
-              rel: "noopener noreferrer",
-              className: "mt-0.5 block text-[11px] font-bold text-orange-400 hover:underline",
-            },
-            "www.craftoncast.com"
-          ),
-          h("p", { className: "text-[11px] font-semibold text-neutral-300" }, "Lost Foam Casting Foundry")
+          { className: "mt-2 inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-0.5 text-[11px] font-bold text-green-700" },
+          "Lost Foam Casting Foundry"
+        ),
+        h(
+          "a",
+          {
+            href: "https://www.craftoncast.com",
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "mt-1.5 text-[11px] font-semibold text-neutral-500 hover:text-green-600 hover:underline",
+          },
+          "www.craftoncast.com"
         )
       ),
+      // Login Form
       h(
         "form",
-        { onSubmit: handleSubmit, className: "space-y-4 p-6" },
-        h("div", { className: "text-xs font-bold uppercase tracking-wider text-neutral-500" }, "Sign In to Continue"),
+        { onSubmit: handleSubmit, className: "space-y-4 bg-white px-7 py-6" },
         error &&
           h(
             "div",
-            { className: "rounded-xl border border-orange-300 bg-orange-50 px-3.5 py-2.5 text-xs font-bold text-orange-800" },
+            { className: "rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700" },
             error
           ),
         h(
@@ -1439,7 +1444,7 @@ function LoginModal({ onSuccess }) {
                 setUser(e.target.value);
                 setError("");
               },
-              className: "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-black focus:border-orange-600 focus:outline-none",
+              className: "w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-black focus:border-green-600 focus:bg-white focus:outline-none",
             },
             h("option", { value: "Purchase Manager" }, "Purchase Manager"),
             h("option", { value: "Admin" }, "Admin")
@@ -1459,20 +1464,20 @@ function LoginModal({ onSuccess }) {
             placeholder: "Enter password",
             required: true,
             autoFocus: true,
-            className: "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-black focus:border-orange-600 focus:outline-none",
+            className: "w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-black focus:border-green-600 focus:bg-white focus:outline-none",
           })
         ),
         h(
           "button",
           {
             type: "submit",
-            className: "w-full rounded-xl bg-orange-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-orange-500",
+            className: "w-full rounded-xl bg-green-600 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-green-700",
           },
           "Login to Platform"
         ),
         h(
           "div",
-          { className: "border-t border-neutral-100 pt-3 text-center text-[11px] text-neutral-500" },
+          { className: "border-t border-neutral-100 pt-3.5 text-center text-[11px] text-neutral-500" },
           "Built by ",
           h("strong", { className: "text-black" }, CRAFTON_CONFIG.footerCredit)
         )
