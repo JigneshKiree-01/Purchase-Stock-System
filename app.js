@@ -3,7 +3,7 @@ import {
   DROPDOWNS,
   HOW_TO_USE_STEPS,
   STATUTORY_GUIDES,
-} from "/lib/constants.mjs";
+} from "./constants.mjs";
 import {
   computeGrnQuantities,
   computeImportLandedCost,
@@ -14,9 +14,9 @@ import {
   formatINR,
   round2,
   toNum,
-} from "/lib/formulas.mjs";
-import { MODULES, MODULE_MAP } from "/lib/modules.mjs";
-import * as Store from "/lib/store.mjs";
+} from "./formulas.mjs";
+import { MODULES, MODULE_MAP } from "./modules.mjs";
+import * as Store from "./store.mjs";
 
 const { useState, useEffect, useMemo, useCallback } = React;
 const h = React.createElement;
