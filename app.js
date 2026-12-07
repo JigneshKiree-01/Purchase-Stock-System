@@ -1566,21 +1566,20 @@ function App() {
       },
       h(
         "div",
-        { className: "flex items-center justify-between border-b border-neutral-800 px-4 py-4" },
+        { className: "flex items-start justify-between gap-2 border-b border-neutral-800 px-4 py-4" },
         h(
           "div",
-          { className: "flex items-center gap-3" },
-          h("div", { className: "flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1" }, h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton Logo", className: "max-h-8 w-auto object-contain" })),
+          { className: "flex-1" },
           h(
             "div",
-            null,
-            h("div", { className: "text-sm font-bold text-white" }, CRAFTON_CONFIG.appName),
-            h("div", { className: "text-[10px] font-bold text-orange-500" }, "LFC - ERP")
-          )
+            { className: "flex items-center justify-center rounded-xl bg-white px-3 py-2.5 shadow-sm" },
+            h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton Technocast Logo", className: "h-9 w-auto object-contain" })
+          ),
+          h("div", { className: "mt-2 text-center text-xs font-bold tracking-widest text-green-400" }, "LFC - ERP")
         ),
         h(
           "div",
-          { className: "flex items-center gap-1" },
+          { className: "flex flex-col items-center gap-1" },
           h(
             "button",
             {
@@ -1590,7 +1589,7 @@ function App() {
                 setSidebarPinned(next);
                 setSidebarOpen(next);
               },
-              className: `hidden rounded-lg p-1.5 text-xs lg:inline-flex ${sidebarPinned ? "bg-orange-600 text-white" : "text-neutral-400 hover:bg-neutral-900 hover:text-white"}`,
+              className: `hidden rounded-lg p-1.5 text-xs lg:inline-flex ${sidebarPinned ? "bg-green-600 text-white" : "text-neutral-400 hover:bg-neutral-900 hover:text-white"}`,
             },
             h(SvgIcon, { path: ICONS.pin, className: "h-3.5 w-3.5" })
           ),
