@@ -1471,15 +1471,42 @@ function LoginModal({ onSuccess }) {
   );
 }
 
+const FONT_OPTIONS = [
+  { id: "montreal", label: "Font: Montreal", css: '"Neue Montreal", "Montserrat", sans-serif' },
+  { id: "aptos", label: "Font: Aptos Display", css: '"Aptos Display", "Aptos", "Segoe UI", sans-serif' },
+  { id: "roboto-mono", label: "Font: Roboto Mono", css: '"Roboto Mono", monospace' },
+  { id: "barlow", label: "Font: Barlow", css: '"Barlow", sans-serif' },
+];
+
+const THEME_OPTIONS = [
+  { id: "orange", label: "Theme: Black & Orange" },
+  { id: "steel", label: "Theme: Foundry Steel" },
+  { id: "emerald", label: "Theme: Industrial Emerald" },
+  { id: "mono", label: "Theme: Classic Mono" },
+];
+
 function App() {
   const [authUser, setAuthUser] = useState(() => sessionStorage.getItem("crafton_auth_user") || "");
   const [activeView, setActiveView] = useState("dashboard");
+  const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "montreal");
+  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "orange");
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [draftPrefill, setDraftPrefill] = useState(null);
   const [restoreVersion, setRestoreVersion] = useState(0);
   const restoreInputRef = React.useRef(null);
+
+  useEffect(() => {
+    const f = FONT_OPTIONS.find((x) => x.id === fontId) || FONT_OPTIONS[0];
+    document.documentElement.style.setProperty("--app-font", f.css);
+    localStorage.setItem("crafton_font", fontId);
+  }, [fontId]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", themeId);
+    localStorage.setItem("crafton_theme", themeId);
+  }, [themeId]);
 
   const handleRestoreFile = async (e) => {
     const file = e.target.files?.[0];
@@ -1560,7 +1587,7 @@ function App() {
             "div",
             null,
             h("div", { className: "text-sm font-bold text-white" }, CRAFTON_CONFIG.appName),
-            h("div", { className: "text-[10px] font-bold text-orange-500" }, `${CRAFTON_CONFIG.plantState} Foundry • ERP`)
+            h("div", { className: "text-[10px] font-bold text-orange-500" }, "LFC - ERP")
           )
         ),
         h(
@@ -1623,7 +1650,7 @@ function App() {
         "div",
         { className: "border-t border-neutral-800 px-4 py-3 text-[11px] text-neutral-400" },
         h("div", null, "GST Home State: ", h("strong", { className: "text-white" }, CRAFTON_CONFIG.plantState)),
-        h("div", { className: "mt-0.5" }, "Credit: ", h("strong", { className: "text-orange-500" }, CRAFTON_CONFIG.footerCredit))
+        h("div", { className: "mt-0.5" }, "By ", h("strong", { className: "text-orange-500" }, CRAFTON_CONFIG.footerCredit))
       )
     ),
 
@@ -1699,6 +1726,26 @@ function App() {
               className: "rounded-xl border border-black bg-black px-3 py-2 text-xs font-bold text-white hover:bg-orange-600 hover:border-orange-600",
             },
             "Restore"
+          ),
+          h(
+            "select",
+            {
+              value: fontId,
+              onChange: (e) => setFontId(e.target.value),
+              title: "Choose Font",
+              className: "hidden rounded-xl border border-neutral-300 bg-white px-2.5 py-2 text-xs font-bold text-black focus:border-orange-600 focus:outline-none md:inline-flex",
+            },
+            FONT_OPTIONS.map((f) => h("option", { key: f.id, value: f.id }, f.label))
+          ),
+          h(
+            "select",
+            {
+              value: themeId,
+              onChange: (e) => setThemeId(e.target.value),
+              title: "Choose Color Theme",
+              className: "hidden rounded-xl border border-neutral-300 bg-white px-2.5 py-2 text-xs font-bold text-black focus:border-orange-600 focus:outline-none md:inline-flex",
+            },
+            THEME_OPTIONS.map((t) => h("option", { key: t.id, value: t.id }, t.label))
           ),
           h(
             "button",
