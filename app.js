@@ -1592,14 +1592,14 @@ function App() {
         h(
           "div",
           null,
-          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-500" }, "Control Tower"),
+          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Control Tower"),
           h("button", { onClick: () => selectView("dashboard"), className: navItemCls(activeView === "dashboard") }, "Live Control Dashboard")
         ),
         GROUPS.map((group) =>
           h(
             "div",
             { key: group },
-            h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-500" }, group),
+            h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, group),
             h(
               "div",
               { className: "space-y-0.5" },
@@ -1614,7 +1614,7 @@ function App() {
         h(
           "div",
           null,
-          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-neutral-500" }, "Guides & Help"),
+          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Guides & Help"),
           h("button", { onClick: () => selectView("how-to-use"), className: navItemCls(activeView === "how-to-use") }, "How to Use Guide"),
           h("button", { onClick: () => selectView("statutory-guide"), className: navItemCls(activeView === "statutory-guide") }, "Statutory & BIS Guide")
         )
