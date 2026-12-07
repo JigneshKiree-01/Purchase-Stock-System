@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="green">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,57 +17,45 @@
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <style>
       :root {
-        --app-font: "Neue Montreal", "Montserrat", sans-serif;
-        --accent: #ea580c;
-        --accent-hover: #f97316;
-        --accent-soft: #fff7ed;
-        --accent-border: #fdba74;
+        --accent: #16a34a;
+        --accent-hover: #22c55e;
+        --accent-soft: #f0fdf4;
+        --accent-border: #86efac;
         --dark-surface: #0a0a0a;
       }
       * {
-        font-family: var(--app-font);
+        font-family: "Roboto Mono", monospace;
       }
       .tabular-nums {
         font-variant-numeric: tabular-nums;
       }
 
-      /* Theme overrides for instant live switching */
-      [data-theme="steel"] {
-        --accent: #2563eb;
-        --accent-hover: #3b82f6;
-        --accent-soft: #eff6ff;
-        --accent-border: #93c5fd;
-        --dark-surface: #0f172a;
-      }
-      [data-theme="emerald"] {
-        --accent: #059669;
-        --accent-hover: #10b981;
-        --accent-soft: #ecfdf5;
-        --accent-border: #6ee7b7;
-        --dark-surface: #111827;
-      }
-      [data-theme="mono"] {
-        --accent: #262626;
-        --accent-hover: #404040;
-        --accent-soft: #f5f5f5;
-        --accent-border: #a3a3a3;
-        --dark-surface: #000000;
-      }
-
-      [data-theme] .bg-orange-600 { background-color: var(--accent) !important; }
-      [data-theme] .hover\:bg-orange-600:hover { background-color: var(--accent) !important; }
-      [data-theme] .hover\:bg-orange-500:hover { background-color: var(--accent-hover) !important; }
-      [data-theme] .text-orange-600,
-      [data-theme] .text-orange-500,
-      [data-theme] .text-orange-400 { color: var(--accent-hover) !important; }
-      [data-theme] .border-orange-600,
-      [data-theme] .border-orange-500 { border-color: var(--accent) !important; }
-      [data-theme] .border-l-orange-600,
-      [data-theme] .border-l-orange-500 { border-left-color: var(--accent) !important; }
-      [data-theme] .bg-orange-50 { background-color: var(--accent-soft) !important; }
-      [data-theme] .border-orange-200,
-      [data-theme] .border-orange-300 { border-color: var(--accent-border) !important; }
-      [data-theme] .bg-black { background-color: var(--dark-surface) !important; }
+      /* Black, White & Green Theme */
+      [data-theme="green"] .bg-orange-600 { background-color: var(--accent) !important; }
+      [data-theme="green"] .bg-orange-500 { background-color: var(--accent-hover) !important; }
+      [data-theme="green"] .hover\:bg-orange-600:hover { background-color: var(--accent) !important; }
+      [data-theme="green"] .hover\:bg-orange-500:hover { background-color: var(--accent-hover) !important; }
+      [data-theme="green"] .text-orange-600,
+      [data-theme="green"] .text-orange-500,
+      [data-theme="green"] .text-orange-400 { color: var(--accent) !important; }
+      [data-theme="green"] .bg-black .text-orange-400,
+      [data-theme="green"] .bg-black .text-orange-500,
+      [data-theme="green"] .bg-gradient-to-br .text-orange-400 { color: #4ade80 !important; }
+      [data-theme="green"] .border-orange-600,
+      [data-theme="green"] .border-orange-500 { border-color: var(--accent) !important; }
+      [data-theme="green"] .hover\:border-orange-500:hover { border-color: var(--accent) !important; }
+      [data-theme="green"] .border-l-orange-600,
+      [data-theme="green"] .border-l-orange-500 { border-left-color: var(--accent) !important; }
+      [data-theme="green"] .bg-orange-50,
+      [data-theme="green"] .bg-orange-100 { background-color: var(--accent-soft) !important; }
+      [data-theme="green"] .text-orange-700,
+      [data-theme="green"] .text-orange-800 { color: #15803d !important; }
+      [data-theme="green"] .border-orange-200,
+      [data-theme="green"] .border-orange-300 { border-color: var(--accent-border) !important; }
+      [data-theme="green"] .bg-black { background-color: var(--dark-surface) !important; }
+      [data-theme="green"] .from-orange-600\/20 { --tw-gradient-from: rgb(22 163 74 / 0.22) !important; }
+      [data-theme="green"] .from-orange-600\/15 { --tw-gradient-from: rgb(22 163 74 / 0.16) !important; }
+      [data-theme="green"] .bg-orange-600\/20 { background-color: rgb(22 163 74 / 0.22) !important; }
 
       ::-webkit-scrollbar {
         width: 7px;

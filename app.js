@@ -77,14 +77,14 @@ async function downloadFormattedExcelTable({ sheetName, fileName, headers, rows 
       headerRow: true,
       totalsRow: false,
       style: {
-        theme: "TableStyleMedium14",
+        theme: "TableStyleMedium7",
         showRowStripes: true,
       },
       columns: headers.map((hdr) => ({ name: hdr, filterButton: true })),
       rows: tableRows,
     });
 
-    // Style header row (Black background, white bold Arial text)
+    // Style header row (Black background, white bold text, green accent border)
     const headerRow = ws.getRow(1);
     headerRow.height = 26;
     headerRow.eachCell((cell) => {
@@ -94,26 +94,26 @@ async function downloadFormattedExcelTable({ sheetName, fileName, headers, rows 
         fgColor: { argb: "FF111111" },
       };
       cell.font = {
-        name: "Arial",
+        name: "Roboto Mono",
         size: 10,
         bold: true,
         color: { argb: "FFFFFFFF" },
       };
       cell.alignment = { vertical: "middle", horizontal: "left" };
       cell.border = {
-        top: { style: "thin", color: { argb: "FFEA580C" } },
-        bottom: { style: "medium", color: { argb: "FFEA580C" } },
+        top: { style: "thin", color: { argb: "FF16A34A" } },
+        bottom: { style: "medium", color: { argb: "FF16A34A" } },
         left: { style: "thin", color: { argb: "FF333333" } },
         right: { style: "thin", color: { argb: "FF333333" } },
       };
     });
 
-    // Style data rows with borders & Arial font
+    // Style data rows with borders & Roboto Mono font
     for (let r = 2; r <= tableRows.length + 1; r++) {
       const row = ws.getRow(r);
       row.height = 20;
       row.eachCell({ includeEmpty: true }, (cell) => {
-        cell.font = { name: "Arial", size: 10, color: { argb: "FF111111" } };
+        cell.font = { name: "Roboto Mono", size: 9.5, color: { argb: "FF111111" } };
         cell.alignment = { vertical: "middle", horizontal: "left" };
         cell.border = {
           top: { style: "thin", color: { argb: "FFE5E7EB" } },
@@ -1471,42 +1471,15 @@ function LoginModal({ onSuccess }) {
   );
 }
 
-const FONT_OPTIONS = [
-  { id: "montreal", label: "Font: Montreal", css: '"Neue Montreal", "Montserrat", sans-serif' },
-  { id: "aptos", label: "Font: Aptos Display", css: '"Aptos Display", "Aptos", "Segoe UI", sans-serif' },
-  { id: "roboto-mono", label: "Font: Roboto Mono", css: '"Roboto Mono", monospace' },
-  { id: "barlow", label: "Font: Barlow", css: '"Barlow", sans-serif' },
-];
-
-const THEME_OPTIONS = [
-  { id: "orange", label: "Theme: Black & Orange" },
-  { id: "steel", label: "Theme: Foundry Steel" },
-  { id: "emerald", label: "Theme: Industrial Emerald" },
-  { id: "mono", label: "Theme: Classic Mono" },
-];
-
 function App() {
   const [authUser, setAuthUser] = useState(() => sessionStorage.getItem("crafton_auth_user") || "");
   const [activeView, setActiveView] = useState("dashboard");
-  const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "montreal");
-  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "orange");
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [draftPrefill, setDraftPrefill] = useState(null);
   const [restoreVersion, setRestoreVersion] = useState(0);
   const restoreInputRef = React.useRef(null);
-
-  useEffect(() => {
-    const f = FONT_OPTIONS.find((x) => x.id === fontId) || FONT_OPTIONS[0];
-    document.documentElement.style.setProperty("--app-font", f.css);
-    localStorage.setItem("crafton_font", fontId);
-  }, [fontId]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", themeId);
-    localStorage.setItem("crafton_theme", themeId);
-  }, [themeId]);
 
   const handleRestoreFile = async (e) => {
     const file = e.target.files?.[0];
@@ -1660,31 +1633,31 @@ function App() {
       { className: "flex min-w-0 flex-1 flex-col" },
       h(
         "header",
-        { className: "no-print sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6" },
+        { className: "no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6" },
         h(
           "div",
-          { className: "flex items-center gap-3" },
+          { className: "flex min-w-0 items-center gap-3" },
           h(
             "button",
             {
               onClick: () => setSidebarOpen((o) => !o),
               title: "Open Menu",
-              className: "inline-flex items-center gap-2 rounded-xl bg-black px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-orange-600",
+              className: "inline-flex shrink-0 items-center gap-2 rounded-xl bg-black px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-orange-600",
             },
             h(SvgIcon, { path: ICONS.menu, className: "h-4 w-4" }),
             h("span", { className: "hidden sm:inline" }, "Menu")
           ),
-          h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "hidden h-7 w-auto object-contain sm:block" }),
+          h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "hidden h-7 w-auto shrink-0 object-contain sm:block" }),
           h(
             "div",
-            { className: "border-l border-neutral-200 pl-3" },
-            h("div", { className: "text-[11px] font-bold text-orange-600" }, `${CRAFTON_CONFIG.companyName} • ${CRAFTON_CONFIG.plantState}`),
-            h("h1", { className: "text-sm font-bold text-black sm:text-base" }, activeTitle)
+            { className: "min-w-0 border-l border-neutral-200 pl-3" },
+            h("div", { className: "truncate text-[11px] font-bold text-orange-600" }, `${CRAFTON_CONFIG.companyName} • ${CRAFTON_CONFIG.plantState}`),
+            h("h1", { className: "truncate text-sm font-bold text-black sm:text-base" }, activeTitle)
           )
         ),
         h(
           "div",
-          { className: "flex items-center gap-2" },
+          { className: "flex shrink-0 flex-wrap items-center gap-2" },
           h("input", {
             ref: restoreInputRef,
             type: "file",
@@ -1697,7 +1670,7 @@ function App() {
               "button",
               {
                 onClick: () => selectView("dashboard"),
-                className: "hidden rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:bg-neutral-100 md:inline-flex",
+                className: "hidden whitespace-nowrap rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:bg-neutral-100 md:inline-flex",
               },
               "Dashboard"
             ),
@@ -1714,7 +1687,7 @@ function App() {
                 URL.revokeObjectURL(u);
               },
               title: "Download full JSON backup of all registers",
-              className: "rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:border-orange-500",
+              className: "whitespace-nowrap rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:border-orange-500",
             },
             "Backup"
           ),
@@ -1723,41 +1696,21 @@ function App() {
             {
               onClick: () => restoreInputRef.current?.click(),
               title: "Restore data from a previously downloaded Crafton_Backup_*.json file",
-              className: "rounded-xl border border-black bg-black px-3 py-2 text-xs font-bold text-white hover:bg-orange-600 hover:border-orange-600",
+              className: "whitespace-nowrap rounded-xl border border-black bg-black px-3 py-2 text-xs font-bold text-white hover:bg-orange-600 hover:border-orange-600",
             },
             "Restore"
-          ),
-          h(
-            "select",
-            {
-              value: fontId,
-              onChange: (e) => setFontId(e.target.value),
-              title: "Choose Font",
-              className: "hidden rounded-xl border border-neutral-300 bg-white px-2.5 py-2 text-xs font-bold text-black focus:border-orange-600 focus:outline-none md:inline-flex",
-            },
-            FONT_OPTIONS.map((f) => h("option", { key: f.id, value: f.id }, f.label))
-          ),
-          h(
-            "select",
-            {
-              value: themeId,
-              onChange: (e) => setThemeId(e.target.value),
-              title: "Choose Color Theme",
-              className: "hidden rounded-xl border border-neutral-300 bg-white px-2.5 py-2 text-xs font-bold text-black focus:border-orange-600 focus:outline-none md:inline-flex",
-            },
-            THEME_OPTIONS.map((t) => h("option", { key: t.id, value: t.id }, t.label))
           ),
           h(
             "button",
             {
               onClick: () => selectView("how-to-use"),
-              className: "hidden rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:border-orange-500 sm:inline-flex",
+              className: "hidden whitespace-nowrap rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-black hover:border-orange-500 lg:inline-flex",
             },
             "How to Use"
           ),
           h(
             "div",
-            { className: "flex items-center gap-2 rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs font-bold text-black" },
+            { className: "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs font-bold text-black" },
             h("span", { className: "h-2 w-2 rounded-full bg-orange-600" }),
             h("span", null, authUser),
             h(
