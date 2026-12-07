@@ -17,6 +17,7 @@ import {
 } from "./formulas.mjs";
 import { MODULES, MODULE_MAP } from "./modules.mjs";
 import * as Store from "./store.mjs";
+import { BackupReminderWidget } from "./reminder.mjs";
 
 const { useState, useEffect, useMemo, useCallback } = React;
 const h = React.createElement;
@@ -1556,7 +1557,8 @@ function App() {
           h("div", null, "Credited & Built by ", h("strong", { className: "font-bold text-orange-500" }, CRAFTON_CONFIG.footerCredit))
         )
       )
-    )
+    ),
+    h(BackupReminderWidget)
   );
 }
 
