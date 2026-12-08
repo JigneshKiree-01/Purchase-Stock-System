@@ -332,7 +332,6 @@ function DashboardView({ onNavigate }) {
           "div",
           null,
           h("h2", { className: "text-2xl font-extrabold tracking-tight text-white sm:text-3xl" }, "Crafton Purchase System"),
-          h("p", { className: "mt-0.5 text-xs font-semibold tracking-wide text-orange-400" }, "by Jignesh Kiree"),
           h(
             "p",
             { className: "mt-2.5 max-w-2xl text-xs leading-relaxed text-neutral-300 sm:text-sm" },
