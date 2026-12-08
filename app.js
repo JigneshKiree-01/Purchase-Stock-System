@@ -538,12 +538,17 @@ function StockSummaryView({ onRaiseIndent }) {
     { className: "space-y-4" },
     h(
       "div",
-      { className: "flex flex-col justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center" },
+      { className: "flex flex-col justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-5 py-3.5 shadow-sm lg:flex-row lg:items-center" },
       h(
         "div",
-        null,
+        { className: "group relative inline-flex items-center gap-2 cursor-help" },
         h("h2", { className: "text-lg font-bold text-black" }, "Stock Summary & Reorder Alerts"),
-        h("p", { className: "text-xs text-neutral-600" }, "Live balances computed from Item Master + Stock Ledger movements.")
+        h("span", { className: "inline-flex h-5 w-5 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-[10px] font-bold text-neutral-600 group-hover:border-green-600 group-hover:text-green-700" }, "i"),
+        h(
+          "div",
+          { className: "pointer-events-none absolute left-0 top-full z-30 mt-2 hidden w-80 rounded-xl border border-green-600 bg-black p-3 text-[11px] leading-relaxed text-white shadow-xl group-hover:block" },
+          "Live balances computed from Item Master + Stock Ledger movements."
+        )
       ),
       h(
         "div",
@@ -1042,11 +1047,21 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
     { className: "space-y-4" },
     h(
       "div",
-      { className: "flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center" },
-      h("div", null, h("h2", { className: "text-lg font-bold text-black" }, mod.title), h("p", { className: "mt-0.5 text-xs text-neutral-600" }, mod.description)),
+      { className: "flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-5 py-3.5 shadow-sm lg:flex-row lg:items-center" },
       h(
         "div",
-        { className: "flex flex-wrap items-center gap-2" },
+        { className: "group relative inline-flex items-center gap-2 cursor-help" },
+        h("h2", { className: "text-lg font-bold text-black" }, mod.title),
+        h("span", { className: "inline-flex h-5 w-5 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-[10px] font-bold text-neutral-600 group-hover:border-green-600 group-hover:text-green-700" }, "i"),
+        h(
+          "div",
+          { className: "pointer-events-none absolute left-0 top-full z-30 mt-2 hidden w-80 rounded-xl border border-green-600 bg-black p-3 text-[11px] leading-relaxed text-white shadow-xl group-hover:block" },
+          mod.description
+        )
+      ),
+      h(
+        "div",
+        { className: "flex flex-wrap items-center gap-2 lg:flex-nowrap" },
         h("input", {
           ref: fileInputRef,
           type: "file",
