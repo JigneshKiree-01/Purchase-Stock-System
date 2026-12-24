@@ -2118,17 +2118,6 @@ function App() {
             h("div", { className: "rounded bg-white px-1.5 py-0.5" }, h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
             h("span", null, h("strong", { className: "text-white" }, CRAFTON_CONFIG.appName), ` • ${CRAFTON_CONFIG.subtitle}`)
           ),
-          h("div", null, "Built by ", h("strong", { className: "font-bold text-orange-no-print border-t border-neutral-200 bg-black px-6 py-4 text-xs text-neutral-400" },
-        h(
-          "div",
-          { className: "mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 sm:flex-row" },
-          h(
-            "div",
-            { className: "flex items-center gap-2.5" },
-            h("div", { className: "rounded bg-white px-1.5 py-0.5" }, h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
-            h("span",NFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
-            h("span", null, h("strong", { className: "text-white" }, CRAFTON_CONFIG.appName), ` • ${CRAFTON_CONFIG.subtitle}`)
-          ),
           h("div", null, "Built by ", h("strong", { className: "font-bold text-orange-500" }, CRAFTON_CONFIG.footerCredit))
         )
       )
