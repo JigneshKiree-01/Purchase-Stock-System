@@ -45,54 +45,6 @@ function nextDocNumber(prefix) {
 }
 
 export function listRecords(moduleSlug) {
-  if (moduleSlug === "material-issues") {
-    const preview = previewMaterialIssueCost({
-      itemCode: String(rawData.itemCode || ""),
-      qtyIssued: toNum(rawData.qtyIssued),
-      batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
-    });
-    if (!preview.ok) {
-      throw new Error(preview.costBreakdown);
-    }
-    rawData.totalIssueCost = preview.totalIssueCost;
-    rawData.costBreakdown = preview.costBreakdown;
-
-    // Post one Stock Ledger Issue row per consumed lot at its exact original unitRate
-    const dbCur = loadDb();
-    const ledger = dbCur["stock-ledger"] || [];
-    for (const alloc of preview.allocations) {
-      const movId = nextDocNumber("MOV");
-      ledger.unshift({
-        id: crypto.randomUUID(),
-        module: "stock-ledger",
-        docNo: movId,
-        data: {
-          movementId: movId,
-          date: String(rawData.issueDate || new Date().toISOString().slice(0, 10)),
-          itemCode: String(rawData.itemCode || ""),
-          itemDescription: String(rawData.itemDescription || ""),
-          location: String(rawData.department || "Production Floor"),
-          movementType: "Issue",
-          referenceNo: docNo,
-          batchHeatLotNo: String(alloc.batch || rawData.batchHeatLotNo || ""),
-          qtyIn: 0,
-          qtyOut: alloc.qty,
-          netQty: -alloc.qty,
-          uom: String(rawData.uom || ""),
-          unitRate: alloc.unitRate,
-          movementValue: round2(-alloc.qty * alloc.unitRate),
-          departmentCostCentre: String(rawData.department || ""),
-          recordedBy: String(rawData.issuedBy || "Production Issue"),
-          remarks: `Auto-deducted from ${docNo} (${alloc.ref || "FIFO Lot"})`,
-        },
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-    dbCur["stock-ledger"] = ledger;
-    saveDb(dbCur);
-  }
-
   const db = loadDb();
   return db[moduleSlug] || [];
 }
@@ -183,7 +135,7 @@ export function previewMaterialIssueCost({ itemCode, qtyIssued, batchHeatLotNo }
   }
 
   const { openLots } = computeItemLotLayers(itemCode);
-  const matchingLots = openLots.filter((l) => l.batch === targetBatch);
+  const matchingLots = openLots.filter((l) => (l.batch || l.ref) === targetBatch);
   const batchAvailable = round2(matchingLots.reduce((s, l) => s + l.remainingQty, 0));
 
   if (batchAvailable < qty) {
@@ -209,7 +161,7 @@ export function previewMaterialIssueCost({ itemCode, qtyIssued, batchHeatLotNo }
 
   const totalIssueCost = round2(allocations.reduce((s, a) => s + a.cost, 0));
   const costBreakdown = allocations
-    .map((a) => `${a.qty} @ ₹${a.unitRate.toFixed(2)} (${a.batch})`)
+    .map((a) => `${a.qty} @ ₹${a.unitRate.toFixed(2)} (${a.batch || a.ref})`)
     .join(" + ");
 
   return { ok: true, totalOnHand: batchAvailable, totalIssueCost, costBreakdown, allocations };
@@ -628,53 +580,6 @@ export function createRecord(moduleSlug, rawInput) {
 export function updateRecord(moduleSlug, id, rawInput) {
   const mod = MODULE_MAP.get(moduleSlug);
   if (!mod) throw new Error(`Unknown module: ${moduleSlug}`);
-  if (moduleSlug === "material-issues") {
-    const preview = previewMaterialIssueCost({
-      itemCode: String(rawData.itemCode || ""),
-      qtyIssued: toNum(rawData.qtyIssued),
-      batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
-    });
-    if (!preview.ok) {
-      throw new Error(preview.costBreakdown);
-    }
-    rawData.totalIssueCost = preview.totalIssueCost;
-    rawData.costBreakdown = preview.costBreakdown;
-
-    // Post one Stock Ledger Issue row per consumed lot at its exact original unitRate
-    const dbCur = loadDb();
-    const ledger = dbCur["stock-ledger"] || [];
-    for (const alloc of preview.allocations) {
-      const movId = nextDocNumber("MOV");
-      ledger.unshift({
-        id: crypto.randomUUID(),
-        module: "stock-ledger",
-        docNo: movId,
-        data: {
-          movementId: movId,
-          date: String(rawData.issueDate || new Date().toISOString().slice(0, 10)),
-          itemCode: String(rawData.itemCode || ""),
-          itemDescription: String(rawData.itemDescription || ""),
-          location: String(rawData.department || "Production Floor"),
-          movementType: "Issue",
-          referenceNo: docNo,
-          batchHeatLotNo: String(alloc.batch || rawData.batchHeatLotNo || ""),
-          qtyIn: 0,
-          qtyOut: alloc.qty,
-          netQty: -alloc.qty,
-          uom: String(rawData.uom || ""),
-          unitRate: alloc.unitRate,
-          movementValue: round2(-alloc.qty * alloc.unitRate),
-          departmentCostCentre: String(rawData.department || ""),
-          recordedBy: String(rawData.issuedBy || "Production Issue"),
-          remarks: `Auto-deducted from ${docNo} (${alloc.ref || "FIFO Lot"})`,
-        },
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-    dbCur["stock-ledger"] = ledger;
-    saveDb(dbCur);
-  }
 
   const db = loadDb();
   const list = db[moduleSlug] || [];
@@ -706,57 +611,15 @@ export function updateRecord(moduleSlug, id, rawInput) {
 }
 
 export function deleteRecord(moduleSlug, id) {
-  if (moduleSlug === "material-issues") {
-    const preview = previewMaterialIssueCost({
-      itemCode: String(rawData.itemCode || ""),
-      qtyIssued: toNum(rawData.qtyIssued),
-      batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
-    });
-    if (!preview.ok) {
-      throw new Error(preview.costBreakdown);
-    }
-    rawData.totalIssueCost = preview.totalIssueCost;
-    rawData.costBreakdown = preview.costBreakdown;
-
-    // Post one Stock Ledger Issue row per consumed lot at its exact original unitRate
-    const dbCur = loadDb();
-    const ledger = dbCur["stock-ledger"] || [];
-    for (const alloc of preview.allocations) {
-      const movId = nextDocNumber("MOV");
-      ledger.unshift({
-        id: crypto.randomUUID(),
-        module: "stock-ledger",
-        docNo: movId,
-        data: {
-          movementId: movId,
-          date: String(rawData.issueDate || new Date().toISOString().slice(0, 10)),
-          itemCode: String(rawData.itemCode || ""),
-          itemDescription: String(rawData.itemDescription || ""),
-          location: String(rawData.department || "Production Floor"),
-          movementType: "Issue",
-          referenceNo: docNo,
-          batchHeatLotNo: String(alloc.batch || rawData.batchHeatLotNo || ""),
-          qtyIn: 0,
-          qtyOut: alloc.qty,
-          netQty: -alloc.qty,
-          uom: String(rawData.uom || ""),
-          unitRate: alloc.unitRate,
-          movementValue: round2(-alloc.qty * alloc.unitRate),
-          departmentCostCentre: String(rawData.department || ""),
-          recordedBy: String(rawData.issuedBy || "Production Issue"),
-          remarks: `Auto-deducted from ${docNo} (${alloc.ref || "FIFO Lot"})`,
-        },
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-    dbCur["stock-ledger"] = ledger;
-    saveDb(dbCur);
-  }
-
   const db = loadDb();
   const list = db[moduleSlug] || [];
+  const target = list.find((r) => r.id === id);
   db[moduleSlug] = list.filter((r) => r.id !== id);
+  if (moduleSlug === "material-issues" && target?.docNo) {
+    db["stock-ledger"] = (db["stock-ledger"] || []).filter(
+      (m) => String(m.data.referenceNo || "") !== target.docNo
+    );
+  }
   saveDb(db);
 }
 

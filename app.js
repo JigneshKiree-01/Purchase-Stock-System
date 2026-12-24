@@ -272,6 +272,84 @@ function PrintModal({ mod, record, onClose }) {
   );
 }
 
+const FONT_OPTIONS = [
+  { id: "roboto-mono", label: "Roboto Mono", sample: "Technical monospace for precision LFC numbers", css: '"Roboto Mono", monospace' },
+  { id: "montreal", label: "Montserrat / Montreal", sample: "Clean geometric sans-serif executive look", css: '"Montserrat", "Neue Montreal", sans-serif' },
+  { id: "barlow", label: "Barlow", sample: "Industrial condensed-feel foundry typography", css: '"Barlow", sans-serif' },
+  { id: "inter", label: "Inter", sample: "Ultra-legible modern UI & table font", css: '"Inter", sans-serif' },
+  { id: "poppins", label: "Poppins", sample: "Friendly rounded geometric enterprise style", css: '"Poppins", sans-serif' },
+  { id: "aptos", label: "Aptos Display / Segoe UI", sample: "Crisp Microsoft Office / Excel matching font", css: '"Aptos Display", "Aptos", "Segoe UI", sans-serif' },
+];
+
+const THEME_OPTIONS = [
+  { id: "green", label: "Black, White & Green", desc: "High-contrast industrial green", swatch: "#16a34a" },
+  { id: "orange", label: "Black, White & Orange", desc: "Crafton Technocast classic orange", swatch: "#ea580c" },
+  { id: "steel", label: "Midnight Steel & Blue", desc: "Deep slate & steel blue", swatch: "#2563eb" },
+  { id: "mono", label: "Classic Monochrome", desc: "Pure black, white & charcoal", swatch: "#262626" },
+];
+
+function AppearanceView({ fontId, setFontId, themeId, setThemeId }) {
+  return h(
+    "div",
+    { className: "space-y-6" },
+    h(
+      "div",
+      { className: "rounded-2xl bg-black p-6 text-white shadow-md" },
+      h("h2", { className: "text-xl font-bold" }, "Theme & Font Studio"),
+      h("p", { className: "mt-1 text-xs text-neutral-300" }, "Customize your Crafton Purchase & Material Control System appearance. Changes apply immediately and save automatically.")
+    ),
+    h(
+      "div",
+      { className: "rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm" },
+      h("h3", { className: "text-sm font-bold uppercase tracking-wider text-black" }, "Select Color Theme"),
+      h(
+        "div",
+        { className: "mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" },
+        THEME_OPTIONS.map((t) =>
+          h(
+            "button",
+            {
+              key: t.id,
+              onClick: () => setThemeId(t.id),
+              className: `flex flex-col items-start rounded-xl border-2 p-4 text-left transition ${
+                themeId === t.id ? "border-orange-600 bg-orange-50 shadow-md" : "border-neutral-200 bg-white hover:border-black"
+              }`,
+            },
+            h("div", { className: "flex w-full items-center justify-between" }, h("span", { className: "h-6 w-6 rounded-full border border-black/20", style: { backgroundColor: t.swatch } }), themeId === t.id && h("span", { className: "rounded-full bg-black px-2 py-0.5 text-[10px] font-bold text-white" }, "ACTIVE")),
+            h("div", { className: "mt-3 text-sm font-bold text-black" }, t.label),
+            h("div", { className: "mt-1 text-xs text-neutral-600" }, t.desc)
+          )
+        )
+      )
+    ),
+    h(
+      "div",
+      { className: "rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm" },
+      h("h3", { className: "text-sm font-bold uppercase tracking-wider text-black" }, "Select Font Family"),
+      h(
+        "div",
+        { className: "mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" },
+        FONT_OPTIONS.map((f) =>
+          h(
+            "button",
+            {
+              key: f.id,
+              onClick: () => setFontId(f.id),
+              style: { fontFamily: f.css },
+              className: `flex flex-col items-start rounded-xl border-2 p-4 text-left transition ${
+                fontId === f.id ? "border-orange-600 bg-orange-50 shadow-md" : "border-neutral-200 bg-white hover:border-black"
+              }`,
+            },
+            h("div", { className: "flex w-full items-center justify-between" }, h("span", { className: "text-sm font-bold text-black" }, f.label), fontId === f.id && h("span", { className: "rounded-full bg-black px-2 py-0.5 text-[10px] font-bold text-white" }, "ACTIVE")),
+            h("div", { className: "mt-1.5 text-xs text-neutral-600" }, f.sample),
+            h("div", { className: "mt-2 text-xs font-bold text-orange-600 tabular-nums" }, "PO-2026-0001 • ₹1,25,000.00")
+          )
+        )
+      )
+    )
+  );
+}
+
 function DashboardView({ onNavigate }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -470,7 +548,48 @@ function DashboardView({ onNavigate }) {
           )
         )
       )
-    )
+    ),
+    // Material Reorder Alerts Preview on Dashboard
+    rev.lowStockItems &&
+      rev.lowStockItems.length > 0 &&
+      h(
+        "div",
+        { className: "rounded-2xl border border-orange-300 bg-white p-5 shadow-sm" },
+        h(
+          "div",
+          { className: "mb-3 flex items-center justify-between" },
+          h("h3", { className: "text-sm font-bold text-black" }, `Material Reorder Alerts (${rev.lowStockCount})`),
+          h("button", { onClick: () => onNavigate("stock-summary"), className: "text-xs font-bold text-orange-600 hover:underline" }, "View Stock Summary →")
+        ),
+        h(
+          "div",
+          { className: "overflow-x-auto" },
+          h(
+            "table",
+            { className: "w-full text-left text-xs" },
+            h(
+              "thead",
+              { className: "border-b border-neutral-200 text-neutral-500" },
+              h("tr", null, ["Item Code", "Description", "Available", "Reorder Level", "Status"].map((c) => h("th", { key: c, className: "py-2 pr-4" }, c)))
+            ),
+            h(
+              "tbody",
+              null,
+              rev.lowStockItems.map((it) =>
+                h(
+                  "tr",
+                  { key: it.itemCode, className: "border-b border-neutral-100" },
+                  h("td", { className: "py-2 pr-4 font-bold" }, it.itemCode),
+                  h("td", { className: "py-2 pr-4" }, it.itemDescription),
+                  h("td", { className: "py-2 pr-4 tabular-nums" }, `${it.availableQty} ${it.uom}`),
+                  h("td", { className: "py-2 pr-4 tabular-nums" }, `${it.reorderLevel} ${it.uom}`),
+                  h("td", { className: "py-2" }, h("span", { className: `rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeClass(it.stockStatus)}` }, it.stockStatus))
+                )
+              )
+            )
+          )
+        )
+      )
   );
 }
 
@@ -740,7 +859,7 @@ function GuidesView({ mode, onNavigate }) {
   );
 }
 
-function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition }) {
+function ModuleWorkspace({ moduleSlug, authUser, initialDraft, onClearDraft, onTransition }) {
   const mod = MODULE_MAP.get(moduleSlug);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -937,6 +1056,9 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
       defaults.currency = "INR";
       defaults.approvedSupplier = "Yes";
       defaults.blacklisted = "No";
+    }
+    if (moduleSlug === "material-issues") {
+      defaults.issuedBy = authUser || "Purchase Manager";
     }
     setFormData(defaults);
     setErrorMsg(null);
@@ -1336,14 +1458,50 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
                           className: "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold focus:border-orange-600 focus:outline-none",
                         },
                         h("option", { value: "" }, batchOptions.length ? "-- Select Available Batch / Lot --" : "-- No open batches for this item --"),
-                        batchOptions.map((b, bi) =>
-                          h(
+                        batchOptions.map((b, bi) => {
+                          const batchCode = b.batch || b.ref;
+                          return h(
                             "option",
-                            { key: `${b.batch}-${bi}`, value: b.batch },
-                            `${b.batch || b.ref} — Avail: ${b.remainingQty} @ ₹${b.unitRate.toFixed(2)}`
-                          )
-                        )
+                            { key: `${batchCode}-${bi}`, value: batchCode },
+                            `${batchCode} — Avail: ${b.remainingQty} @ ₹${b.unitRate.toFixed(2)}`
+                          );
+                        })
                       )
+                    : moduleSlug === "material-issues" && f.key === "issuedBy"
+                    ? (() => {
+                        const presets = ["Purchase Manager", "Admin", "Store Keeper", "Production Supervisor"];
+                        const isCustom = val !== "" && !presets.includes(String(val));
+                        const selectVal = isCustom ? "__CUSTOM__" : String(val);
+                        return h(
+                          "div",
+                          { className: "space-y-1.5" },
+                          h(
+                            "select",
+                            {
+                              value: selectVal,
+                              onChange: (e) => {
+                                if (e.target.value === "__CUSTOM__") {
+                                  handleFieldChange("issuedBy", "");
+                                } else {
+                                  handleFieldChange("issuedBy", e.target.value);
+                                }
+                              },
+                              className: "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold focus:border-orange-600 focus:outline-none",
+                            },
+                            h("option", { value: "" }, "-- Select Issued By --"),
+                            presets.map((p) => h("option", { key: p, value: p }, p)),
+                            h("option", { value: "__CUSTOM__" }, "Custom (Type Name)")
+                          ),
+                          (isCustom || selectVal === "__CUSTOM__" || val === "") &&
+                            h("input", {
+                              type: "text",
+                              value: String(val),
+                              onChange: (e) => handleFieldChange("issuedBy", e.target.value),
+                              placeholder: "Enter custom name...",
+                              className: "w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs focus:border-orange-600 focus:outline-none",
+                            })
+                        );
+                      })()
                     : f.relationModule && relList.length > 0
                     ? h(
                         "select",
@@ -1533,10 +1691,23 @@ function LoginModal({ onSuccess }) {
 function App() {
   const [authUser, setAuthUser] = useState(() => sessionStorage.getItem("crafton_auth_user") || "");
   const [activeView, setActiveView] = useState("dashboard");
+  const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "roboto-mono");
+  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "green");
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
   const [reorderMode, setReorderMode] = useState(false);
+
+  useEffect(() => {
+    const f = FONT_OPTIONS.find((x) => x.id === fontId) || FONT_OPTIONS[0];
+    document.documentElement.style.setProperty("--app-font", f.css);
+    localStorage.setItem("crafton_font", fontId);
+  }, [fontId]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", themeId);
+    localStorage.setItem("crafton_theme", themeId);
+  }, [themeId]);
   const [menuOrder, setMenuOrder] = useState(() => {
     try {
       const saved = localStorage.getItem("crafton_menu_order_v1");
@@ -1630,6 +1801,8 @@ function App() {
       ? "How to Use Guide"
       : activeView === "statutory-guide"
       ? "Statutory & Foundry Reference Guide"
+      : activeView === "appearance"
+      ? "Theme & Font Studio"
       : MODULE_MAP.get(activeView)?.title || "Module";
 
   const showSidebar = sidebarPinned || sidebarOpen;
@@ -1755,9 +1928,10 @@ function App() {
         h(
           "div",
           null,
-          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Guides & Help"),
+          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Guides & Settings"),
           h("button", { onClick: () => selectView("how-to-use"), className: navItemCls(activeView === "how-to-use") }, "How to Use Guide"),
-          h("button", { onClick: () => selectView("statutory-guide"), className: navItemCls(activeView === "statutory-guide") }, "Statutory & BIS Guide")
+          h("button", { onClick: () => selectView("statutory-guide"), className: navItemCls(activeView === "statutory-guide") }, "Statutory & BIS Guide"),
+          h("button", { onClick: () => selectView("appearance"), className: navItemCls(activeView === "appearance") }, "Theme & Font Studio")
         )
       ),
       h(
@@ -1904,7 +2078,9 @@ function App() {
           ? h(GuidesView, { mode: "how-to-use", onNavigate: selectView })
           : activeView === "statutory-guide"
           ? h(GuidesView, { mode: "statutory", onNavigate: selectView })
-          : h(ModuleWorkspace, { key: activeView, moduleSlug: activeView, initialDraft: draftPrefill, onClearDraft: clearDraft, onTransition: handleTransition })
+          : activeView === "appearance"
+          ? h(AppearanceView, { fontId, setFontId, themeId, setThemeId })
+          : h(ModuleWorkspace, { key: activeView, moduleSlug: activeView, authUser, initialDraft: draftPrefill, onClearDraft: clearDraft, onTransition: handleTransition })
       ),
       h(
         "footer",
