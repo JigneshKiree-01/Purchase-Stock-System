@@ -168,9 +168,37 @@ export function previewMaterialIssueCost({ itemCode, qtyIssued, batchHeatLotNo }
 }
 
 export function getStockSummaryRows() {
-  const items = listRecords("items");
+  // Ensure any existing GRNs (including ones saved earlier) are synced to Stock Ledger
+  const db = loadDb();
+  const grns = db["grns"] || [];
+  for (const g of grns) {
+    syncGrnToStockLedger(db, g.data, `Auto-posted from GRN ${g.docNo}`);
+  }
 
-  return items.map((item) => {
+  const items = listRecords("items");
+  const itemCodes = new Set(items.map((i) => String(i.data.itemCode || i.docNo)));
+  const ledger = listRecords("stock-ledger");
+
+  // Also include any itemCode found in Stock Ledger even if not yet in Item Master
+  const extraItems = [];
+  for (const mov of ledger) {
+    const code = String(mov.data.itemCode || "");
+    if (code && !itemCodes.has(code)) {
+      itemCodes.add(code);
+      extraItems.push({
+        id: code,
+        docNo: code,
+        data: {
+          itemCode: code,
+          itemDescription: String(mov.data.itemDescription || code),
+          uom: String(mov.data.uom || ""),
+          lastPurchaseRate: toNum(mov.data.unitRate),
+        },
+      });
+    }
+  }
+
+  return [...items, ...extraItems].map((item) => {
     const d = item.data;
     const itemCode = String(d.itemCode || item.docNo);
     const { totalOnHand, exactStockValue } = computeItemLotLayers(itemCode);
@@ -543,6 +571,10 @@ export function createRecord(moduleSlug, rawInput) {
   if (!docNo) {
     docNo = nextDocNumber(mod.idPrefix);
     rawData[mod.idField] = docNo;
+  }
+
+  if (moduleSlug === "grns" && !String(rawData.batchHeatLotNo || "").trim()) {
+    rawData.batchHeatLotNo = `LOT-${docNo}`;
   }
 
   if (moduleSlug === "purchase-orders" && rawData.supplierId) {

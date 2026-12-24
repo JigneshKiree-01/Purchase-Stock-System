@@ -1,4 +1,5 @@
 import {
+  ABBR_GLOSSARY,
   CRAFTON_CONFIG,
   DROPDOWNS,
   HOW_TO_USE_STEPS,
@@ -157,6 +158,27 @@ async function downloadFormattedExcelTable({ sheetName, fileName, headers, rows 
     window.XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 30));
     window.XLSX.writeFile(wb, fileName);
   }
+}
+
+const ABBR_REGEX = new RegExp(`\\b(${Object.keys(ABBR_GLOSSARY).join("|")})\\b`, "g");
+
+function renderWithAbbrTooltips(text) {
+  if (typeof text !== "string") return text;
+  const parts = text.split(ABBR_REGEX);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) => {
+    const meaning = ABBR_GLOSSARY[part];
+    if (!meaning) return part;
+    return h(
+      "span",
+      {
+        key: i,
+        title: `${part}: ${meaning}`,
+        className: "cursor-help border-b border-dotted border-current/50",
+      },
+      part
+    );
+  });
 }
 
 function badgeClass(val) {
@@ -2094,6 +2116,17 @@ function App() {
             "div",
             { className: "flex items-center gap-2.5" },
             h("div", { className: "rounded bg-white px-1.5 py-0.5" }, h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
+            h("span", null, h("strong", { className: "text-white" }, CRAFTON_CONFIG.appName), ` • ${CRAFTON_CONFIG.subtitle}`)
+          ),
+          h("div", null, "Built by ", h("strong", { className: "font-bold text-orange-no-print border-t border-neutral-200 bg-black px-6 py-4 text-xs text-neutral-400" },
+        h(
+          "div",
+          { className: "mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 sm:flex-row" },
+          h(
+            "div",
+            { className: "flex items-center gap-2.5" },
+            h("div", { className: "rounded bg-white px-1.5 py-0.5" }, h("img", { src: CRAFTON_CONFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
+            h("span",NFIG.logoUrl, alt: "Crafton", className: "h-4 w-auto object-contain" })),
             h("span", null, h("strong", { className: "text-white" }, CRAFTON_CONFIG.appName), ` • ${CRAFTON_CONFIG.subtitle}`)
           ),
           h("div", null, "Built by ", h("strong", { className: "font-bold text-orange-500" }, CRAFTON_CONFIG.footerCredit))
