@@ -329,6 +329,33 @@ export const MODULES = [
       { key: "remarks", label: "Remarks", type: "textarea" },
     ],
   },
+  {
+    slug: "material-issues",
+    title: "Material Issue (Production)",
+    shortTitle: "Material Issue",
+    group: "Receiving, Quality & Inventory",
+    description: "Issue materials to Production with exact FIFO / Batch original-price costing and automatic Stock Ledger deduction.",
+    idField: "issueNo",
+    idPrefix: "ISS",
+    printable: true,
+    fields: [
+      { key: "issueNo", label: "Issue No.", type: "text", required: true, showInTable: true },
+      { key: "issueDate", label: "Issue Date", type: "date", required: true, showInTable: true },
+      { key: "department", label: "Department / Cost Centre", type: "text", required: true, showInTable: true, relationModule: "departments" },
+      { key: "productionRef", label: "Production / Heat / Job Ref", type: "text", showInTable: true },
+      { key: "itemCode", label: "Item Code", type: "text", required: true, showInTable: true, relationModule: "items" },
+      { key: "itemDescription", label: "Item Description", type: "text", required: true, showInTable: true },
+      { key: "qtyIssued", label: "Qty Issued", type: "number", required: true, showInTable: true },
+      { key: "uom", label: "UOM", type: "select", options: DROPDOWNS.UOM, required: true, showInTable: true },
+      { key: "costingMode", label: "Costing Mode", type: "select", options: ["FIFO Auto", "Specific Batch / Lot"], required: true },
+      { key: "batchHeatLotNo", label: "Batch / Heat / Lot No. (Optional for FIFO)", type: "text", showInTable: true },
+      { key: "totalIssueCost", label: "Total Issue Cost (₹)", type: "computed", readOnly: true, showInTable: true },
+      { key: "costBreakdown", label: "Batch Cost Breakdown", type: "computed", readOnly: true },
+      { key: "issuedBy", label: "Issued By", type: "text" },
+      { key: "receivedBy", label: "Received By (Production)", type: "text" },
+      { key: "remarks", label: "Remarks", type: "textarea" },
+    ],
+  },
 
   // ======================== FINANCE, GST & COMPLIANCE ========================
   {

@@ -508,7 +508,7 @@ function StockSummaryView({ onRaiseIndent }) {
       "Reorder Level",
       "Suggested Order Qty",
       "Last Purchase Rate (₹)",
-      "Estimated Value (₹)",
+      "FIFO Stock Value (₹)",
       "Stock Status",
     ];
     const dataRows = filtered.map((r) => [
@@ -521,7 +521,7 @@ function StockSummaryView({ onRaiseIndent }) {
       r.reorderLevel,
       r.suggestedOrderQty,
       r.lastPurchaseRate,
-      r.estimatedPurchaseValue,
+      r.exactStockValue,
       r.stockStatus,
     ]);
     await downloadFormattedExcelTable({
@@ -589,7 +589,7 @@ function StockSummaryView({ onRaiseIndent }) {
           h(
             "tr",
             null,
-            ["Item Code", "Description", "Category", "On Hand", "Min / Reorder", "Suggested Order", "Est. Value", "Status", "Action"].map((col) =>
+            ["Item Code", "Description", "Category", "On Hand", "Min / Reorder", "Suggested Order", "FIFO Stock Value", "Status", "Action"].map((col) =>
               h("th", { key: col, className: "whitespace-nowrap px-4 py-3" }, col)
             )
           )
@@ -611,7 +611,7 @@ function StockSummaryView({ onRaiseIndent }) {
                   h("td", { className: "px-4 py-3 tabular-nums font-bold" }, `${r.onHandQty} ${r.uom}`),
                   h("td", { className: "px-4 py-3 tabular-nums text-neutral-600" }, `${r.minStock} / ${r.reorderLevel}`),
                   h("td", { className: "px-4 py-3 tabular-nums font-bold text-orange-600" }, r.suggestedOrderQty > 0 ? `${r.suggestedOrderQty} ${r.uom}` : "—"),
-                  h("td", { className: "px-4 py-3 tabular-nums" }, r.estimatedPurchaseValue > 0 ? formatINR(r.estimatedPurchaseValue) : "—"),
+                  h("td", { className: "px-4 py-3 tabular-nums font-bold text-black" }, r.exactStockValue > 0 ? formatINR(r.exactStockValue) : "—"),
                   h("td", { className: "px-4 py-3" }, h("span", { className: `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badgeClass(r.stockStatus)}` }, r.stockStatus)),
                   h(
                     "td",
@@ -868,6 +868,15 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
       );
     } else if (moduleSlug === "transport") {
       d.totalFreight = round2(toNum(d.freightAmount) + toNum(d.detention) + toNum(d.otherCharges));
+    } else if (moduleSlug === "material-issues") {
+      const preview = Store.previewMaterialIssueCost({
+        itemCode: String(d.itemCode || ""),
+        qtyIssued: toNum(d.qtyIssued),
+        costingMode: String(d.costingMode || "FIFO Auto"),
+        batchHeatLotNo: String(d.batchHeatLotNo || ""),
+      });
+      d.totalIssueCost = preview.totalIssueCost;
+      d.costBreakdown = preview.costBreakdown;
     }
     return d;
   }, [formData, moduleSlug]);
@@ -929,6 +938,9 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
       defaults.currency = "INR";
       defaults.approvedSupplier = "Yes";
       defaults.blacklisted = "No";
+    }
+    if (moduleSlug === "material-issues") {
+      defaults.costingMode = "FIFO Auto";
     }
     setFormData(defaults);
     setErrorMsg(null);
@@ -1506,7 +1518,53 @@ function App() {
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
+  const [reorderMode, setReorderMode] = useState(false);
+  const [menuOrder, setMenuOrder] = useState(() => {
+    try {
+      const saved = localStorage.getItem("crafton_menu_order_v1");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
   const [draftPrefill, setDraftPrefill] = useState(null);
+
+  const getGroupItems = (group) => {
+    const base = MODULES.filter((m) => m.group === group).map((m) => ({ slug: m.slug, title: m.title }));
+    if (group === "Receiving, Quality & Inventory") {
+      base.push({ slug: "stock-summary", title: "Stock Summary & Alerts" });
+    }
+    const savedSlugs = menuOrder[group];
+    if (!Array.isArray(savedSlugs) || savedSlugs.length === 0) return base;
+    const map = new Map(base.map((b) => [b.slug, b]));
+    const ordered = [];
+    for (const sl of savedSlugs) {
+      if (map.has(sl)) {
+        ordered.push(map.get(sl));
+        map.delete(sl);
+      }
+    }
+    for (const rest of map.values()) ordered.push(rest);
+    return ordered;
+  };
+
+  const moveMenuItem = (group, idx, dir) => {
+    const items = getGroupItems(group);
+    const target = idx + dir;
+    if (target < 0 || target >= items.length) return;
+    const slugs = items.map((i) => i.slug);
+    const tmp = slugs[idx];
+    slugs[idx] = slugs[target];
+    slugs[target] = tmp;
+    const next = { ...menuOrder, [group]: slugs };
+    setMenuOrder(next);
+    localStorage.setItem("crafton_menu_order_v1", JSON.stringify(next));
+  };
+
+  const resetMenuOrder = () => {
+    setMenuOrder({});
+    localStorage.removeItem("crafton_menu_order_v1");
+  };
   const [restoreVersion, setRestoreVersion] = useState(0);
   const restoreInputRef = React.useRef(null);
 
@@ -1623,22 +1681,59 @@ function App() {
           h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Control Tower"),
           h("button", { onClick: () => selectView("dashboard"), className: navItemCls(activeView === "dashboard") }, "Live Control Dashboard")
         ),
-        GROUPS.map((group) =>
-          h(
+        GROUPS.map((group) => {
+          const groupItems = getGroupItems(group);
+          return h(
             "div",
             { key: group },
             h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, group),
             h(
               "div",
               { className: "space-y-0.5" },
-              MODULES.filter((m) => m.group === group).map((m) =>
-                h("button", { key: m.slug, onClick: () => selectView(m.slug), className: navItemCls(activeView === m.slug) }, m.title)
-              ),
-              group === "Receiving, Quality & Inventory" &&
-                h("button", { onClick: () => selectView("stock-summary"), className: navItemCls(activeView === "stock-summary") }, "Stock Summary & Alerts")
+              groupItems.map((item, idx) =>
+                h(
+                  "div",
+                  { key: item.slug, className: "flex items-center gap-1" },
+                  h(
+                    "button",
+                    {
+                      onClick: () => selectView(item.slug),
+                      className: navItemCls(activeView === item.slug),
+                    },
+                    item.title
+                  ),
+                  reorderMode &&
+                    h(
+                      "div",
+                      { className: "flex shrink-0 items-center gap-0.5" },
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          disabled: idx === 0,
+                          onClick: () => moveMenuItem(group, idx, -1),
+                          title: "Move Up",
+                          className: "rounded bg-neutral-800 px-1.5 py-1 text-[10px] font-bold text-white hover:bg-green-600 disabled:opacity-30",
+                        },
+                        "↑"
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          disabled: idx === groupItems.length - 1,
+                          onClick: () => moveMenuItem(group, idx, 1),
+                          title: "Move Down",
+                          className: "rounded bg-neutral-800 px-1.5 py-1 text-[10px] font-bold text-white hover:bg-green-600 disabled:opacity-30",
+                        },
+                        "↓"
+                      )
+                    )
+                )
+              )
             )
-          )
-        ),
+          );
+        }),
         h(
           "div",
           null,
@@ -1649,9 +1744,34 @@ function App() {
       ),
       h(
         "div",
-        { className: "border-t border-neutral-800 px-4 py-3 text-[11px] text-neutral-400" },
+        { className: "border-t border-neutral-800 px-4 py-3 text-[11px] text-neutral-400 space-y-2" },
+        h(
+          "div",
+          { className: "flex items-center gap-1.5" },
+          h(
+            "button",
+            {
+              type: "button",
+              onClick: () => setReorderMode((r) => !r),
+              className: `flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                reorderMode ? "bg-green-600 text-white" : "bg-neutral-900 text-neutral-200 hover:bg-neutral-800"
+              }`,
+            },
+            reorderMode ? "Done Reordering" : "⇅ Reorder Menu"
+          ),
+          reorderMode &&
+            h(
+              "button",
+              {
+                type: "button",
+                onClick: resetMenuOrder,
+                className: "rounded-lg border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-[11px] font-bold text-neutral-300 hover:text-white",
+              },
+              "Reset"
+            )
+        ),
         h("div", null, "GST Home State: ", h("strong", { className: "text-white" }, CRAFTON_CONFIG.plantState)),
-        h("div", { className: "mt-0.5" }, "By ", h("strong", { className: "text-orange-500" }, CRAFTON_CONFIG.footerCredit))
+        h("div", null, "By ", h("strong", { className: "text-orange-500" }, CRAFTON_CONFIG.footerCredit))
       )
     ),
 
