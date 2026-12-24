@@ -1788,10 +1788,10 @@ function App() {
   const clearDraft = useCallback(() => setDraftPrefill(null), []);
 
   const navItemCls = (active) =>
-    `flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold leading-snug transition whitespace-normal ${
+    `flex w-full items-center gap-2 rounded-lg pl-4 pr-3 py-2 text-left text-xs font-medium leading-snug transition whitespace-normal ${
       active
-        ? "bg-orange-600 text-white shadow-sm border-l-4 border-white"
-        : "text-neutral-200 hover:bg-neutral-800 hover:text-white"
+        ? "bg-orange-600 font-bold text-white shadow-sm border-l-4 border-white"
+        : "text-white hover:bg-neutral-800 hover:text-white"
     }`;
 
   const activeTitle =
@@ -1871,15 +1871,15 @@ function App() {
         h(
           "div",
           null,
-          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Control Tower"),
-          h("button", { onClick: () => selectView("dashboard"), className: navItemCls(activeView === "dashboard") }, "Live Control Dashboard")
+          h("div", { className: "menu-group-hdr mb-1.5 rounded-r-md px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-widest" }, "Control Tower"),
+          h("button", { onClick: () => selectView("dashboard"), className: navItemCls(activeView === "dashboard") }, "• Live Control Dashboard")
         ),
         GROUPS.map((group) => {
           const groupItems = getGroupItems(group);
           return h(
             "div",
             { key: group },
-            h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, group),
+            h("div", { className: "menu-group-hdr mb-1.5 rounded-r-md px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-widest" }, group),
             h(
               "div",
               { className: "space-y-0.5" },
@@ -1893,7 +1893,7 @@ function App() {
                       onClick: () => selectView(item.slug),
                       className: navItemCls(activeView === item.slug),
                     },
-                    item.title
+                    `• ${item.title}`
                   ),
                   reorderMode &&
                     h(
@@ -1930,10 +1930,10 @@ function App() {
         h(
           "div",
           null,
-          h("div", { className: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-green-400" }, "Guides & Settings"),
-          h("button", { onClick: () => selectView("how-to-use"), className: navItemCls(activeView === "how-to-use") }, "How to Use Guide"),
-          h("button", { onClick: () => selectView("statutory-guide"), className: navItemCls(activeView === "statutory-guide") }, "Statutory & BIS Guide"),
-          h("button", { onClick: () => selectView("appearance"), className: navItemCls(activeView === "appearance") }, "Theme & Font Studio")
+          h("div", { className: "menu-group-hdr mb-1.5 rounded-r-md px-3 py-1.5 text-[10.5px] font-extrabold uppercase tracking-widest" }, "Guides & Settings"),
+          h("button", { onClick: () => selectView("how-to-use"), className: navItemCls(activeView === "how-to-use") }, "• How to Use Guide"),
+          h("button", { onClick: () => selectView("statutory-guide"), className: navItemCls(activeView === "statutory-guide") }, "• Statutory & BIS Guide"),
+          h("button", { onClick: () => selectView("appearance"), className: navItemCls(activeView === "appearance") }, "• Theme & Font Studio")
         )
       ),
       h(
