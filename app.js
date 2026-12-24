@@ -1312,6 +1312,10 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
               mod.fields.map((f) => {
                 const val = liveFormData[f.key] ?? "";
                 const relList = f.relationModule ? relations[f.relationModule] || [] : [];
+                const batchOptions =
+                  moduleSlug === "material-issues" && f.key === "batchHeatLotNo" && liveFormData.itemCode
+                    ? Store.computeItemLotLayers(String(liveFormData.itemCode)).openLots
+                    : null;
                 return h(
                   "div",
                   { key: f.key, className: f.type === "textarea" ? "sm:col-span-2 lg:col-span-3" : "" },
@@ -1322,7 +1326,25 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
                     f.required && f.key !== mod.idField ? h("span", { className: "ml-0.5 text-orange-600" }, "*") : null,
                     f.type === "computed" ? h("span", { className: "ml-1.5 rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-orange-800" }, "AUTO") : null
                   ),
-                  f.relationModule && relList.length > 0
+                  batchOptions
+                    ? h(
+                        "select",
+                        {
+                          value: String(val),
+                          onChange: (e) => handleFieldChange(f.key, e.target.value),
+                          required: f.required,
+                          className: "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold focus:border-orange-600 focus:outline-none",
+                        },
+                        h("option", { value: "" }, batchOptions.length ? "-- Select Available Batch / Lot --" : "-- No open batches for this item --"),
+                        batchOptions.map((b, bi) =>
+                          h(
+                            "option",
+                            { key: `${b.batch}-${bi}`, value: b.batch },
+                            `${b.batch || b.ref} — Avail: ${b.remainingQty} @ ₹${b.unitRate.toFixed(2)}`
+                          )
+                        )
+                      )
+                    : f.relationModule && relList.length > 0
                     ? h(
                         "select",
                         {
