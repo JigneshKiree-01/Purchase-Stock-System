@@ -399,8 +399,95 @@ function enrichRecordData(moduleSlug, raw) {
   return data;
 }
 
+function syncGrnToStockLedger(db, grnData, sourceNote) {
+  const grnNo = String(grnData.grnNo || "");
+  if (!grnNo) return;
+
+  const ledger = db["stock-ledger"] || [];
+  const existingIdx = ledger.findIndex(
+    (m) => String(m.data.referenceNo || "") === grnNo && String(m.data.movementType || "") === "Receipt"
+  );
+
+  if (String(grnData.qcStatus || "") === "Rejected") {
+    if (existingIdx !== -1) {
+      ledger.splice(existingIdx, 1);
+      db["stock-ledger"] = ledger;
+      saveDb(db);
+    }
+    return;
+  }
+
+  const qtyIn = toNum(grnData.acceptedQty) > 0 ? toNum(grnData.acceptedQty) : toNum(grnData.receivedQty);
+  if (qtyIn <= 0) return;
+
+  const po = grnData.poNo ? (db["purchase-orders"] || []).find((p) => p.docNo === String(grnData.poNo)) : null;
+  const item = (db["items"] || []).find((i) => i.docNo === String(grnData.itemCode || ""));
+  const unitRate = po
+    ? toNum(po.data.basicRate)
+    : item
+    ? toNum(item.data.lastPurchaseRate || item.data.standardPurchaseRate)
+    : 0;
+
+  if (existingIdx !== -1) {
+    const mov = ledger[existingIdx];
+    mov.data = {
+      ...mov.data,
+      date: String(grnData.receiptDate || mov.data.date || new Date().toISOString().slice(0, 10)),
+      itemCode: String(grnData.itemCode || ""),
+      itemDescription: String(grnData.itemDescription || ""),
+      location: String(grnData.unloadingLocation || "Main Foundry Store"),
+      batchHeatLotNo: String(grnData.batchHeatLotNo || ""),
+      qtyIn,
+      qtyOut: 0,
+      netQty: qtyIn,
+      uom: String(grnData.uom || ""),
+      unitRate,
+      movementValue: round2(qtyIn * unitRate),
+      remarks: sourceNote || mov.data.remarks,
+    };
+    mov.updatedAt = new Date().toISOString();
+    db["stock-ledger"] = ledger;
+    saveDb(db);
+    return;
+  }
+
+  const movId = nextDocNumber("MOV");
+  ledger.unshift({
+    id: crypto.randomUUID(),
+    module: "stock-ledger",
+    docNo: movId,
+    data: {
+      movementId: movId,
+      date: String(grnData.receiptDate || new Date().toISOString().slice(0, 10)),
+      itemCode: String(grnData.itemCode || ""),
+      itemDescription: String(grnData.itemDescription || ""),
+      location: String(grnData.unloadingLocation || "Main Foundry Store"),
+      movementType: "Receipt",
+      referenceNo: grnNo,
+      batchHeatLotNo: String(grnData.batchHeatLotNo || ""),
+      qtyIn,
+      qtyOut: 0,
+      netQty: qtyIn,
+      uom: String(grnData.uom || ""),
+      unitRate,
+      movementValue: round2(qtyIn * unitRate),
+      departmentCostCentre: "Store",
+      recordedBy: String(grnData.receivedBy || "Store Auto-Post"),
+      remarks: sourceNote || `Auto-posted from GRN ${grnNo}`,
+    },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  db["stock-ledger"] = ledger;
+  saveDb(db);
+}
+
 function applyCrossModuleEffects(moduleSlug, data) {
   const db = loadDb();
+
+  if (moduleSlug === "grns") {
+    syncGrnToStockLedger(db, data, `Auto-posted from GRN ${data.grnNo || ""}`);
+  }
 
   if (moduleSlug === "qc-reports") {
     const grnNo = String(data.grnNo || "");
@@ -418,50 +505,8 @@ function applyCrossModuleEffects(moduleSlug, data) {
       };
       grn.updatedAt = new Date().toISOString();
       db["grns"] = grns;
-
-      const ledger = db["stock-ledger"] || [];
-      const exists = ledger.some(
-        (m) => String(m.data.referenceNo || "") === grnNo && String(m.data.movementType || "") === "Receipt"
-      );
-      if (!exists && toNum(grn.data.acceptedQty) > 0) {
-        const movId = nextDocNumber("MOV");
-        const po = grn.data.poNo ? (db["purchase-orders"] || []).find((p) => p.docNo === String(grn.data.poNo)) : null;
-        const item = (db["items"] || []).find((i) => i.docNo === String(grn.data.itemCode || ""));
-        const unitRate = po
-          ? toNum(po.data.basicRate)
-          : item
-          ? toNum(item.data.lastPurchaseRate || item.data.standardPurchaseRate)
-          : 0;
-        const qtyIn = toNum(grn.data.acceptedQty);
-        ledger.unshift({
-          id: crypto.randomUUID(),
-          module: "stock-ledger",
-          docNo: movId,
-          data: {
-            movementId: movId,
-            date: new Date().toISOString().slice(0, 10),
-            itemCode: String(grn.data.itemCode || ""),
-            itemDescription: String(grn.data.itemDescription || ""),
-            location: String(grn.data.unloadingLocation || "Main Foundry Store"),
-            movementType: "Receipt",
-            referenceNo: grnNo,
-            batchHeatLotNo: String(grn.data.batchHeatLotNo || ""),
-            qtyIn,
-            qtyOut: 0,
-            netQty: qtyIn,
-            uom: String(grn.data.uom || ""),
-            unitRate,
-            movementValue: round2(qtyIn * unitRate),
-            departmentCostCentre: "Store",
-            recordedBy: String(data.approvedBy || data.inspectedBy || "QA Auto-Post"),
-            remarks: `Auto-posted from QC ${data.qcReportNo || ""}`,
-          },
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        });
-        db["stock-ledger"] = ledger;
-      }
       saveDb(db);
+      syncGrnToStockLedger(db, grn.data, `Auto-posted from QC ${data.qcReportNo || ""}`);
     } else if (grnIdx !== -1 && disposition === "Rejected") {
       const grn = grns[grnIdx];
       grn.data = {
@@ -474,6 +519,7 @@ function applyCrossModuleEffects(moduleSlug, data) {
       grn.updatedAt = new Date().toISOString();
       db["grns"] = grns;
       saveDb(db);
+      syncGrnToStockLedger(db, grn.data, `Rejected in QC ${data.qcReportNo || ""}`);
     }
   }
 
@@ -615,7 +661,7 @@ export function deleteRecord(moduleSlug, id) {
   const list = db[moduleSlug] || [];
   const target = list.find((r) => r.id === id);
   db[moduleSlug] = list.filter((r) => r.id !== id);
-  if (moduleSlug === "material-issues" && target?.docNo) {
+  if ((moduleSlug === "material-issues" || moduleSlug === "grns") && target?.docNo) {
     db["stock-ledger"] = (db["stock-ledger"] || []).filter(
       (m) => String(m.data.referenceNo || "") !== target.docNo
     );
