@@ -1692,7 +1692,7 @@ function App() {
   const [authUser, setAuthUser] = useState(() => sessionStorage.getItem("crafton_auth_user") || "");
   const [activeView, setActiveView] = useState("dashboard");
   const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "barlow");
-  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "mono");
+  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "orange");
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
