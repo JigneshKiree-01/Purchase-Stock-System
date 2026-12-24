@@ -508,7 +508,7 @@ function StockSummaryView({ onRaiseIndent }) {
       "Reorder Level",
       "Suggested Order Qty",
       "Last Purchase Rate (₹)",
-      "FIFO Stock Value (₹)",
+      "Batch Stock Value (₹)",
       "Stock Status",
     ];
     const dataRows = filtered.map((r) => [
@@ -589,7 +589,7 @@ function StockSummaryView({ onRaiseIndent }) {
           h(
             "tr",
             null,
-            ["Item Code", "Description", "Category", "On Hand", "Min / Reorder", "Suggested Order", "FIFO Stock Value", "Status", "Action"].map((col) =>
+            ["Item Code", "Description", "Category", "On Hand", "Min / Reorder", "Suggested Order", "Batch Stock Value", "Status", "Action"].map((col) =>
               h("th", { key: col, className: "whitespace-nowrap px-4 py-3" }, col)
             )
           )
@@ -872,7 +872,6 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
       const preview = Store.previewMaterialIssueCost({
         itemCode: String(d.itemCode || ""),
         qtyIssued: toNum(d.qtyIssued),
-        costingMode: String(d.costingMode || "FIFO Auto"),
         batchHeatLotNo: String(d.batchHeatLotNo || ""),
       });
       d.totalIssueCost = preview.totalIssueCost;
@@ -938,9 +937,6 @@ function ModuleWorkspace({ moduleSlug, initialDraft, onClearDraft, onTransition 
       defaults.currency = "INR";
       defaults.approvedSupplier = "Yes";
       defaults.blacklisted = "No";
-    }
-    if (moduleSlug === "material-issues") {
-      defaults.costingMode = "FIFO Auto";
     }
     setFormData(defaults);
     setErrorMsg(null);

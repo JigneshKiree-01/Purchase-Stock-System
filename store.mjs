@@ -49,7 +49,6 @@ export function listRecords(moduleSlug) {
     const preview = previewMaterialIssueCost({
       itemCode: String(rawData.itemCode || ""),
       qtyIssued: toNum(rawData.qtyIssued),
-      costingMode: String(rawData.costingMode || "FIFO Auto"),
       batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
     });
     if (!preview.ok) {
@@ -167,55 +166,53 @@ export function computeItemLotLayers(itemCode) {
   return { openLots, totalOnHand, exactStockValue };
 }
 
-export function previewMaterialIssueCost({ itemCode, qtyIssued, costingMode, batchHeatLotNo }) {
+export function previewMaterialIssueCost({ itemCode, qtyIssued, batchHeatLotNo }) {
   const qty = toNum(qtyIssued);
+  const targetBatch = String(batchHeatLotNo || "").trim();
   if (!itemCode || qty <= 0) {
     return { ok: true, totalOnHand: 0, totalIssueCost: 0, costBreakdown: "", allocations: [] };
   }
-
-  const { openLots, totalOnHand } = computeItemLotLayers(itemCode);
-  if (totalOnHand < qty) {
+  if (!targetBatch) {
     return {
       ok: false,
-      totalOnHand,
+      totalOnHand: 0,
       totalIssueCost: 0,
-      costBreakdown: `Insufficient stock (Available: ${totalOnHand})`,
+      costBreakdown: "Enter Batch / Heat / Lot No.",
+      allocations: [],
+    };
+  }
+
+  const { openLots } = computeItemLotLayers(itemCode);
+  const matchingLots = openLots.filter((l) => l.batch === targetBatch);
+  const batchAvailable = round2(matchingLots.reduce((s, l) => s + l.remainingQty, 0));
+
+  if (batchAvailable < qty) {
+    return {
+      ok: false,
+      totalOnHand: batchAvailable,
+      totalIssueCost: 0,
+      costBreakdown: `Insufficient stock in Batch ${targetBatch} (Available: ${batchAvailable})`,
       allocations: [],
     };
   }
 
   let rem = qty;
   const allocations = [];
-  const cloned = openLots.map((l) => ({ ...l }));
-
-  if (costingMode === "Specific Batch / Lot" && batchHeatLotNo) {
-    for (const lot of cloned) {
-      if (rem <= 0) break;
-      if (lot.remainingQty > 0 && lot.batch === String(batchHeatLotNo).trim()) {
-        const take = round2(Math.min(lot.remainingQty, rem));
-        allocations.push({ ...lot, qty: take, cost: round2(take * lot.unitRate) });
-        lot.remainingQty = round2(lot.remainingQty - take);
-        rem = round2(rem - take);
-      }
-    }
-  }
-
-  for (const lot of cloned) {
+  for (const lot of matchingLots) {
     if (rem <= 0) break;
     if (lot.remainingQty > 0) {
       const take = round2(Math.min(lot.remainingQty, rem));
       allocations.push({ ...lot, qty: take, cost: round2(take * lot.unitRate) });
-      lot.remainingQty = round2(lot.remainingQty - take);
       rem = round2(rem - take);
     }
   }
 
   const totalIssueCost = round2(allocations.reduce((s, a) => s + a.cost, 0));
   const costBreakdown = allocations
-    .map((a) => `${a.qty} @ ₹${a.unitRate.toFixed(2)} (${a.batch || a.ref || "Lot"})`)
+    .map((a) => `${a.qty} @ ₹${a.unitRate.toFixed(2)} (${a.batch})`)
     .join(" + ");
 
-  return { ok: true, totalOnHand, totalIssueCost, costBreakdown, allocations };
+  return { ok: true, totalOnHand: batchAvailable, totalIssueCost, costBreakdown, allocations };
 }
 
 export function getStockSummaryRows() {
@@ -561,7 +558,6 @@ export function createRecord(moduleSlug, rawInput) {
     const preview = previewMaterialIssueCost({
       itemCode: String(rawData.itemCode || ""),
       qtyIssued: toNum(rawData.qtyIssued),
-      costingMode: String(rawData.costingMode || "FIFO Auto"),
       batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
     });
     if (!preview.ok) {
@@ -636,7 +632,6 @@ export function updateRecord(moduleSlug, id, rawInput) {
     const preview = previewMaterialIssueCost({
       itemCode: String(rawData.itemCode || ""),
       qtyIssued: toNum(rawData.qtyIssued),
-      costingMode: String(rawData.costingMode || "FIFO Auto"),
       batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
     });
     if (!preview.ok) {
@@ -715,7 +710,6 @@ export function deleteRecord(moduleSlug, id) {
     const preview = previewMaterialIssueCost({
       itemCode: String(rawData.itemCode || ""),
       qtyIssued: toNum(rawData.qtyIssued),
-      costingMode: String(rawData.costingMode || "FIFO Auto"),
       batchHeatLotNo: String(rawData.batchHeatLotNo || ""),
     });
     if (!preview.ok) {
