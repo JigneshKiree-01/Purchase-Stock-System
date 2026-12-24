@@ -1691,8 +1691,8 @@ function LoginModal({ onSuccess }) {
 function App() {
   const [authUser, setAuthUser] = useState(() => sessionStorage.getItem("crafton_auth_user") || "");
   const [activeView, setActiveView] = useState("dashboard");
-  const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "roboto-mono");
-  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "green");
+  const [fontId, setFontId] = useState(() => localStorage.getItem("crafton_font") || "barlow");
+  const [themeId, setThemeId] = useState(() => localStorage.getItem("crafton_theme") || "mono");
   // Auto-hide sidebar by default so user gets 100% screen width; opens as sleek drawer or can be pinned
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(false);
@@ -1788,8 +1788,10 @@ function App() {
   const clearDraft = useCallback(() => setDraftPrefill(null), []);
 
   const navItemCls = (active) =>
-    `flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition ${
-      active ? "bg-orange-600 text-white shadow-sm" : "text-neutral-300 hover:bg-neutral-900 hover:text-white"
+    `flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold leading-snug transition whitespace-normal ${
+      active
+        ? "bg-orange-600 text-white shadow-sm border-l-4 border-white"
+        : "text-neutral-200 hover:bg-neutral-800 hover:text-white"
     }`;
 
   const activeTitle =
@@ -1819,11 +1821,11 @@ function App() {
       sidebarOpen &&
       h("div", { className: "fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px]", onClick: () => setSidebarOpen(false) }),
 
-    // Left Auto-Hide Sidebar (Jet Black + Orange + White)
+    // Left Auto-Hide Sidebar
     h(
       "aside",
       {
-        className: `no-print fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-black text-white shadow-2xl transition-transform duration-200 ${
+        className: `no-print fixed inset-y-0 left-0 z-40 flex w-80 flex-col bg-black text-white shadow-2xl transition-transform duration-200 ${
           sidebarPinned ? "lg:static" : ""
         } ${showSidebar ? "translate-x-0" : "-translate-x-full"}`,
       },
